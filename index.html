@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Hoạch Định Thu Nhập BVNT 2026 - V10.0</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #005aab;
+            --secondary: #009e4d;
+            --accent: #f39c12;
+            --bg: #f4f7f6;
+            --text: #2c3e50;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .app-wrapper { max-width: 1200px; margin: 0 auto; }
+
+        /* HEADER */
+        .header { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .brand h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .brand p { margin: 5px 0 0; font-size: 13px; color: #7f8c8d; }
+        
+        .user-info-bar { display: flex; gap: 15px; margin-bottom: 15px; background: #fff; padding: 15px; border-radius: 12px; align-items: center; border-left: 5px solid var(--primary); }
+        .user-input { border: 1px solid #ddd; padding: 8px; border-radius: 5px; width: 200px; font-weight: bold; color: var(--primary); }
+
+        /* NAV */
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .nav-btn { padding: 12px 25px; border: none; background: white; border-radius: 30px; cursor: pointer; font-weight: bold; color: #7f8c8d; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .nav-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(0,90,171,0.3); }
+        .btn-print { background: var(--text); color: white; margin-left: auto; }
+
+        /* MAIN LAYOUT */
+        .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 25px; }
+        .sidebar { background: white; padding: 25px; border-radius: 12px; height: fit-content; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* INPUTS */
+        .role-tabs { display: flex; background: #f0f2f5; padding: 5px; border-radius: 8px; margin-bottom: 20px; }
+        .role-tab { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: bold; cursor: pointer; color: #7f8c8d; border-radius: 6px; transition: 0.2s; }
+        .role-tab.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .section-title { font-size: 12px; font-weight: 800; color: var(--accent); margin: 20px 0 10px; text-transform: uppercase; border-bottom: 1px dashed #ddd; padding-bottom: 5px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #34495e; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #dfe6e9; border-radius: 6px; font-size: 15px; font-weight: 600; box-sizing: border-box; }
+        .form-control:focus { border-color: var(--primary); outline: none; background: #f8fbff; }
+        .highlight-input { border: 2px solid var(--accent); background: #fffbf0; color: #d35400; }
+
+        .btn-calc { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--secondary), #007f36); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 20px; font-size: 16px; transition: 0.3s; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
+        .btn-calc:hover { transform: translateY(-2px); }
+
+        /* RESULTS */
+        .kpi-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 12px; border-top: 4px solid #ddd; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .kpi-card.blue { border-top-color: var(--primary); }
+        .kpi-card.green { border-top-color: var(--secondary); }
+        .kpi-card.orange { border-top-color: var(--accent); }
+        .kpi-val { font-size: 24px; font-weight: 800; color: var(--text); margin-top: 10px; }
+        .kpi-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #95a5a6; }
+
+        /* TABLE & MODAL */
+        .result-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-size: 14px; margin-bottom: 20px; }
+        .result-table th { background: #f8f9fa; padding: 15px; text-align: left; font-size: 12px; text-transform: uppercase; color: #7f8c8d; }
+        .result-table td { padding: 15px; border-bottom: 1px solid #f1f1f1; }
+        .ref-link { color: var(--primary); cursor: pointer; font-size: 11px; margin-left: 5px; font-style: italic; text-decoration: underline; }
+        .ref-link:hover { color: var(--accent); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-content { background: white; width: 650px; max-width: 90%; padding: 30px; border-radius: 12px; position: relative; max-height: 80vh; overflow-y: auto; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #aaa; }
+        
+        .policy-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        .policy-table th, .policy-table td { border: 1px solid #eee; padding: 10px; text-align: center; }
+        .policy-table th { background: #fff3e0; color: #d35400; }
+
+        /* FUNNEL */
+        .funnel-box { background: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e1e8ed; }
+        .funnel-steps { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .f-step { text-align: center; position: relative; flex: 1; }
+        .f-circle { width: 50px; height: 50px; background: #f0f8ff; border: 2px solid var(--primary); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px; font-size: 16px; }
+        .f-step.final .f-circle { background: var(--secondary); color: white; border-color: var(--secondary); transform: scale(1.2); }
+        .f-line { flex-grow: 1; height: 2px; background: #eee; margin: 0 10px; margin-bottom: 30px; }
+
+        /* ROADMAP */
+        .roadmap-chart { height: 280px; display: flex; align-items: flex-end; justify-content: space-around; padding: 30px; background: white; border-radius: 12px; margin-bottom: 20px; border-bottom: 1px solid #eee; }
+        .bar-col { width: 10%; background: #ddd; border-radius: 5px 5px 0 0; position: relative; transition: height 1s ease; cursor: pointer; }
+        .bar-col:hover { opacity: 0.8; }
+        .bar-val { position: absolute; top: -25px; width: 100%; text-align: center; font-weight: bold; font-size: 12px; color: var(--text); }
+        .bar-lbl { position: absolute; bottom: -30px; width: 100%; text-align: center; font-weight: bold; font-size: 12px; color: #7f8c8d; }
+
+        .hidden { display: none !important; }
+        
+        @media print {
+            body { background: white; font-size: 12pt; }
+            .nav-bar, .sidebar, .btn-print, .close-modal, .ref-link { display: none !important; }
+            .main-grid { display: block; }
+            .kpi-card, .result-table, .funnel-box { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+            .user-info-bar { border: 1px solid #000; }
+            .app-wrapper { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="header">
+        <div class="brand">
+            <h1><i class="fas fa-calculator"></i> BVNT INCOME PLANNER 2026</h1>
+            <p>Phiên bản V10.0 Final</p>
+        </div>
+        <button class="nav-btn btn-print" onclick="window.print()"><i class="fas fa-print"></i> IN BÁO CÁO</button>
+    </div>
+
+    <div class="user-info-bar">
+        <div>
+            <i class="fas fa-user-circle"></i> Họ và tên: 
+            <input type="text" class="user-input" style="border:none; border-bottom:1px solid #ddd;" placeholder="Nhập tên của bạn...">
+        </div>
+        <div style="margin-left:auto;">
+            <i class="fas fa-id-badge"></i> Chức vụ: <span id="print-role" style="font-weight:bold; color:var(--primary)">Trưởng Nhóm</span>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn active" id="btn-forward" onclick="setMode('forward')"><i class="fas fa-coins"></i> Tính Thu Nhập (Xuôi)</button>
+        <button class="nav-btn" id="btn-backward" onclick="setMode('backward')"><i class="fas fa-crosshairs"></i> Tính Mục Tiêu (Ngược)</button>
+        <button class="nav-btn" id="btn-roadmap" onclick="setMode('roadmap')"><i class="fas fa-chart-bar"></i> Lộ Trình 5 Năm</button>
+    </div>
+
+    <div class="main-grid">
+        <div class="sidebar">
+            <div class="role-tabs">
+                <div class="role-tab" id="tab-tvv" onclick="setRole('tvv')">TVV</div>
+                <div class="role-tab" id="tab-ttn" onclick="setRole('ttn')">TTN</div>
+                <div class="role-tab active" id="tab-tn" onclick="setRole('tn')">TN</div>
+                <div class="role-tab" id="tab-tb" onclick="setRole('tb')">TB</div>
+            </div>
+
+            <div id="inputs-container"></div>
+
+            <button class="btn-calc" onclick="calculate()">
+                <i class="fas fa-bolt"></i> TÍNH TOÁN NGAY
+            </button>
+        </div>
+
+        <div id="content-area">
+            <div id="view-calc">
+                <div class="kpi-container">
+                    <div class="kpi-card blue">
+                        <div class="kpi-lbl" id="lbl-kpi-1">TỔNG THU NHẬP</div>
+                        <div class="kpi-val" id="val-kpi-1">0</div>
+                    </div>
+                    <div class="kpi-card green">
+                        <div class="kpi-lbl" id="lbl-kpi-2">DOANH SỐ FYP</div>
+                        <div class="kpi-val" id="val-kpi-2">0</div>
+                    </div>
+                    <div class="kpi-card orange">
+                        <div class="kpi-lbl" id="lbl-kpi-3">HIỆU QUẢ / ROI</div>
+                        <div class="kpi-val" id="val-kpi-3">0%</div>
+                    </div>
+                </div>
+
+                <div id="funnel-section" class="funnel-box hidden">
+                    <div style="font-weight:bold; color:var(--primary); margin-bottom:15px; border-left:4px solid var(--accent); padding-left:10px;">
+                        KẾ HOẠCH TUYỂN DỤNG CẦN THIẾT
+                    </div>
+                    <div class="funnel-steps">
+                        <div class="f-step"><div class="f-circle" id="f-meet">0</div><span>Gặp mặt</span></div>
+                        <div class="f-line"></div>
+                        <div class="f-step"><div class="f-circle" id="f-class">0</div><span>Dự khóa</span></div>
+                        <div class="f-line"></div>
+                        <div class="f-step"><div class="f-circle" id="f-code">0</div><span>Cấp mã</span></div>
+                        <div class="f-line"></div>
+                        <div class="f-step final"><div class="f-circle" id="f-active">0</div><span>Hoạt động</span></div>
+                    </div>
+                    <div style="text-align:center; margin-top:15px; font-size:12px; font-style:italic; color:#666;">
+                        *Tỷ lệ phễu giả định: 10 ứng viên -> 5 đi học -> 3 cấp mã -> 1 hoạt động.
+                    </div>
+                </div>
+
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Khoản mục</th>
+                            <th>Diễn giải / Công thức</th>
+                            <th style="text-align:right">Số tiền (VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-body"></tbody>
+                </table>
+            </div>
+
+            <div id="view-roadmap" class="hidden">
+                <div style="text-align:center; margin-bottom:20px;" class="print-hide">
+                    <label>Mục tiêu Thu nhập Năm 1:</label>
+                    <input type="text" id="inp-roadmap-y1" value="150.000.000" oninput="formatInput(this)" style="padding:8px; border:1px solid #ccc; width:150px; font-weight:bold;">
+                    <button class="nav-btn" style="padding:8px 20px; font-size:12px; margin-left:10px; background:var(--primary); color:white;" onclick="renderRoadmap()">Dự báo</button>
+                </div>
+                <div class="roadmap-chart" id="chart-area"></div>
+                <table class="result-table">
+                    <thead><tr><th>Năm</th><th>Vị trí</th><th>Mô hình</th><th style="text-align:right">Thu nhập dự kiến</th></tr></thead>
+                    <tbody id="roadmap-table"></tbody>
+                </table>
+                <div style="padding:10px; background:#fff3e0; border-radius:5px; font-size:12px; color:#d35400;">
+                    <i class="fas fa-exclamation-triangle"></i> Lưu ý: Số liệu chỉ mang tính chất tham khảo dựa trên chính sách 2026. Lộ trình thực tế phụ thuộc vào nỗ lực cá nhân và sự thay đổi chính sách của Công ty qua từng thời kỳ.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ref-modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 id="modal-title" style="color:var(--primary); margin-top:0; border-bottom:1px solid #eee; padding-bottom:10px;"></h3>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<script>
+    // --- CẤU HÌNH ---
+    let mode = 'forward'; 
+    let role = 'tn';
+    const COM_RATE = 0.35; 
+
+    // --- HELPER ---
+    function formatInput(el) {
+        let val = el.value.replace(/\D/g, '');
+        if(val === '') return;
+        el.value = parseInt(val).toLocaleString('vi-VN').replace(/,/g, '.');
+    }
+    function getVal(id) {
+        let el = document.getElementById(id);
+        return el ? (parseFloat(el.value.replace(/\./g, '')) || 0) : 0;
+    }
+    function fmt(n) { return n.toLocaleString('vi-VN'); }
+
+    // --- CORE UI ---
+    function setMode(m) {
+        mode = m;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        if(m === 'roadmap') {
+            document.getElementById('btn-roadmap').classList.add('active');
+            document.getElementById('view-calc').classList.add('hidden');
+            document.getElementById('view-roadmap').classList.remove('hidden');
+            document.querySelector('.sidebar').classList.add('hidden');
+            document.querySelector('.main-grid').style.gridTemplateColumns = "1fr";
+            renderRoadmap();
+        } else {
+            document.getElementById(m === 'forward' ? 'btn-forward' : 'btn-backward').classList.add('active');
+            document.getElementById('view-calc').classList.remove('hidden');
+            document.getElementById('view-roadmap').classList.add('hidden');
+            document.querySelector('.sidebar').classList.remove('hidden');
+            document.querySelector('.main-grid').style.gridTemplateColumns = "360px 1fr";
+            renderInputs();
+        }
+    }
+
+    function setRole(r) {
+        role = r;
+        const roles = {tvv:'Tư vấn viên', ttn:'Tiền trưởng nhóm', tn:'Trưởng nhóm', tb:'Trưởng ban'};
+        document.getElementById('print-role').innerText = roles[r];
+        document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-'+r).classList.add('active');
+        renderInputs();
+    }
+
+    // --- RENDER INPUTS ---
+    function renderInputs() {
+        const div = document.getElementById('inputs-container');
+        let html = '';
+
+        // 1. CÁ NHÂN
+        if(mode === 'forward') {
+            html += `
+            <div class="section-title"><i class="fas fa-user"></i> Chỉ tiêu Cá nhân</div>
+            <div class="input-group"><label>Độ lớn Hợp đồng (FYP/HĐ):</label><input type="text" id="inp-case-size" class="form-control" value="20.000.000" oninput="formatInput(this)"></div>
+            <div class="input-group"><label>Số lượng Hợp đồng:</label><input type="number" id="inp-case-count" class="form-control" value="1"></div>
+            `;
+        } else {
+            // BACKWARD
+            html += `
+            <div class="section-title"><i class="fas fa-bullseye"></i> Mục tiêu & Giả định</div>
+            <div class="input-group"><label style="color:#d35400; font-size:14px;">MỤC TIÊU THU NHẬP (VNĐ):</label><input type="text" id="inp-target" class="form-control highlight-input" value="50.000.000" oninput="formatInput(this)"></div>
+            <div style="margin:10px 0; font-size:12px; font-weight:bold; color:#7f8c8d;">--- Giả định Cá nhân tự bán ---</div>
+            <div class="input-group"><label>Độ lớn Hợp đồng (FYP):</label><input type="text" id="inp-case-size" class="form-control" value="20.000.000" oninput="formatInput(this)"></div>
+            <div class="input-group"><label>Số lượng HĐ dự kiến:</label><input type="number" id="inp-case-count" class="form-control" value="1"></div>
+            `;
+        }
+
+        // 2. QUẢN LÝ
+        if(role !== 'tvv') {
+            html += `<div class="section-title"><i class="fas fa-users"></i> Chỉ tiêu Quản lý (${role.toUpperCase()})</div>`;
+            
+            if(role === 'ttn') {
+                if(mode === 'forward') {
+                    html += `
+                    <div class="input-group"><label>Số TVVm Hoạt động chuẩn (HĐC):</label><input type="number" id="inp-ttn-count" class="form-control" value="2"></div>
+                    <div class="input-group"><label>Tổng FYP nhóm TVVm:</label><input type="text" id="inp-ttn-fyp" class="form-control" value="45.000.000" oninput="formatInput(this)"></div>`;
+                } else {
+                    html += `<div class="input-group"><label>Số TVVm HĐC hiện có:</label><input type="number" id="inp-current-active" class="form-control" value="0"></div>`;
+                }
+            }
+            if(role === 'tn') {
+                if(mode === 'forward') {
+                    html += `
+                    <div class="input-group"><label>Doanh số Nhóm (Group FYP):</label><input type="text" id="inp-group-fyp" class="form-control" value="150.000.000" oninput="formatInput(this)"></div>
+                    <div class="input-group"><label>Lượt HĐC Nhóm:</label><input type="number" id="inp-group-hdc" class="form-control" value="4"></div>
+                    <div class="input-group"><label>Số TVVm HĐC (Tuyển dụng):</label><input type="number" id="inp-tvvm" class="form-control" value="2"></div>
+                    <div style="margin-top:10px; font-size:13px;"><input type="checkbox" id="chk-new-tn"> <label style="display:inline;">Tôi là TN Mới (Thưởng 3-5-8tr)</label></div>`;
+                } else {
+                    html += `<div class="input-group"><label>Số Nhân sự Hoạt động hiện có:</label><input type="number" id="inp-current-active" class="form-control" value="3"></div>`;
+                }
+            }
+            if(role === 'tb') {
+                if(mode === 'forward') {
+                    html += `
+                    <div class="input-group"><label>Tổng thưởng của TN con:</label><input type="text" id="inp-sub-bonus" class="form-control" value="50.000.000" oninput="formatInput(this)"></div>
+                    <div class="input-group"><label>Số nhóm đạt chuẩn (>=2 HĐC):</label><input type="number" id="inp-quality" class="form-control" value="3"></div>
+                    <div class="input-group"><label>Doanh số Gián tiếp (Hệ thống):</label><input type="text" id="inp-indirect-fyp" class="form-control" value="500.000.000" oninput="formatInput(this)"></div>`;
+                } else {
+                    html += `<div class="input-group"><label>Doanh số Gián tiếp hiện tại:</label><input type="text" id="inp-current-sys" class="form-control" value="200.000.000" oninput="formatInput(this)"></div>`;
+                }
+            }
+        }
+        div.innerHTML = html;
+        
+        // Hide funnel by default
+        document.getElementById('funnel-section').classList.add('hidden');
+    }
+
+    // --- CALCULATION LOGIC ---
+    function calculate() {
+        if(mode === 'forward') calcForward(); else calcBackward();
+    }
+
+    function calcForward() {
+        // CÁ NHÂN
+        const size = getVal('inp-case-size');
+        const count = getVal('inp-case-count');
+        const myFYP = size * count;
+        
+        let income = 0;
+        let data = [];
+        let totalRev = myFYP;
+
+        // 1. Hoa hồng
+        let fyc = myFYP * COM_RATE;
+        income += fyc;
+        data.push({n: 'Hoa hồng cá nhân', d: `35% x ${fmt(myFYP)}`, v: fyc});
+
+        // 2. Thưởng Năng suất
+        let prodRate = myFYP >= 50000000 ? 0.18 : (myFYP >= 24000000 ? 0.15 : (myFYP >= 12000000 ? 0.10 : 0));
+        let prodBonus = fyc * prodRate;
+        if(prodBonus > 0) {
+            income += prodBonus;
+            data.push({n: `Thưởng Năng suất <span class="ref-link" onclick="popup('TVV_NS')">[Tra bảng]</span>`, d: `Mốc ${fmt(myFYP)} (${prodRate*100}%)`, v: prodBonus});
+        }
+
+        // 3. Thưởng Quý (Quy đổi)
+        let qRate = 0.08;
+        if(myFYP*3 > 500000000) qRate = 0.25;
+        else if(myFYP*3 > 350000000) qRate = 0.20; // Giả định
+        else if(myFYP*3 > 150000000) qRate = 0.15;
+        let qBonus = fyc * qRate;
+        // Hiển thị nhưng không cộng vào Thu nhập Tháng
+        
+        // QUẢN LÝ
+        if(role === 'ttn') {
+            const num = getVal('inp-ttn-count');
+            const grp = getVal('inp-ttn-fyp');
+            totalRev += grp;
+            if(num >= 1) {
+                let base = grp >= 45000000 ? 5000000 : 3000000;
+                let mult = num >= 3 ? 2 : 1;
+                let ttnB = (base * num) * mult;
+                income += ttnB;
+                data.push({n: `Thưởng Hỗ trợ TTN <span class="ref-link" onclick="popup('TTN_SUP')">[Tra bảng]</span>`, d: `${num} TVVm (Hệ số ${mult*100}%)`, v: ttnB});
+            }
+        }
+        else if(role === 'tn') {
+            const gFyp = getVal('inp-group-fyp');
+            const gHdc = getVal('inp-group-hdc');
+            const tvvm = getVal('inp-tvvm');
+            const isNew = document.getElementById('chk-new-tn').checked;
+            totalRev += gFyp;
+
+            // PTKD
+            let rate = 0;
+            let mil = gFyp/1000000;
+            if(gHdc >= 2) rate = mil>=400?0.3:(mil>=200?0.26:(mil>=100?0.22:(mil>=50?0.2:0.16)));
+            else rate = mil>=50?0.14:0.10;
+            let ptkd = (gFyp * COM_RATE) * rate;
+            income += ptkd;
+            data.push({n: `Thưởng PTKD Nhóm <span class="ref-link" onclick="popup('TN_PTKD')">[Tra bảng]</span>`, d: `${gHdc} HĐC, FYP ${fmt(gFyp)} (${rate*100}%)`, v: ptkd});
+
+            // Tuyển dụng
+            let recRate = tvvm >= 3 ? 1.5 : (tvvm == 2 ? 1.25 : (tvvm == 1 ? 1.0 : 0));
+            if(recRate > 0) {
+                let rec = (gFyp * 0.05) * recRate; // Giả định base 5%
+                income += rec;
+                data.push({n: `Thưởng Tuyển Luyện <span class="ref-link" onclick="popup('TN_REC')">[Tra bảng]</span>`, d: `${tvvm} TVVm HĐC (${recRate*100}%)`, v: rec});
+            }
+
+            // TN Mới
+            if(isNew) {
+                let newB = 0;
+                if(gHdc >= 4 && mil >= 45) newB = mil >= 85 ? 8000000 : 5000000;
+                else if(gHdc == 3 && mil >= 45) newB = mil >= 85 ? 5000000 : 3000000;
+                else if(gHdc == 2 && mil >= 45) newB = 3000000;
+                if(newB > 0) {
+                    income += newB;
+                    data.push({n: `Thưởng TN Mới <span class="ref-link" onclick="popup('TN_NEW')">[Tra bảng]</span>`, d: 'Hỗ trợ quản lý mới', v: newB});
+                }
+            }
+        }
+        else if(role === 'tb') {
+            const sub = getVal('inp-sub-bonus');
+            const qual = getVal('inp-quality');
+            const ind = getVal('inp-indirect-fyp');
+            totalRev += ind;
+
+            let tbRate = qual >= 5 ? 1.0 : (qual >= 3 ? 0.9 : (qual == 2 ? 0.75 : 0.6));
+            let tbPtkd = sub * tbRate;
+            income += tbPtkd;
+            data.push({n: `Thưởng PTKD Ban <span class="ref-link" onclick="popup('TB_PTKD')">[Tra bảng]</span>`, d: `${qual} nhóm chuẩn (${tbRate*100}%)`, v: tbPtkd});
+            
+            // Quý Ban
+            let tbQ = ind * 0.02; // Ước tính
+            data.push({n: 'Thưởng Quý Ban (Quy đổi)', d: 'Dự kiến', v: tbQ});
+        }
+
+        renderResult(income, totalRev, qBonus, data);
+    }
+
+    function calcBackward() {
+        const target = getVal('inp-target');
+        const pSize = getVal('inp-case-size');
+        const pCount = getVal('inp-case-count');
+        const pFyp = pSize * pCount;
+
+        // 1. Thu nhập từ Cá nhân
+        let personalInc = (pFyp * COM_RATE) + (pFyp * COM_RATE * 0.1); // ~10% NS
+        let gap = target - personalInc;
+        if(gap < 0) gap = 0;
+
+        let data = [];
+        data.push({n: 'Thu nhập từ Cá nhân', d: `Bán ${fmt(pFyp)}`, v: personalInc});
+        
+        let kpi2L = "Mục Tiêu"; let kpi2V = 0;
+
+        if(role === 'tvv') {
+            let req = target / 0.5; // ~50%
+            data = [{n: 'Doanh số Cá nhân Cần', d: 'Để đạt mục tiêu', v: req}];
+            kpi2L = "Doanh Số Cần"; kpi2V = req;
+        }
+        else if(role === 'ttn') {
+            // TTN: Gap từ số người. 1 người ~ 6tr
+            let need = Math.ceil(gap / 6000000);
+            if(need < 1 && gap > 0) need = 1;
+            let cur = getVal('inp-current-active');
+            let recruit = need; // TTN tính trên TVVm nên coi như tuyển mới hết
+            
+            data.push({n: 'Thu nhập Quản lý Cần', d: `Cần ${recruit} TVVm mới`, v: gap});
+            updateFunnel(recruit);
+            document.getElementById('funnel-section').classList.remove('hidden');
+            kpi2L = "Cần Tuyển Thêm"; kpi2V = recruit + " TVVm";
+        }
+        else if(role === 'tn') {
+            // TN: Gap từ Doanh số nhóm. Rate ~ 20%
+            let gNeed = gap / 0.20;
+            let cur = getVal('inp-current-active');
+            // Số người cần để đạt GNeed: GNeed / pSize
+            let totalHeads = Math.ceil(gNeed / pSize);
+            let recruit = totalHeads - cur;
+            if(recruit < 0) recruit = 0;
+
+            data.push({n: 'Doanh số Nhóm Cần', d: `Để có thêm ${fmt(gap)}`, v: gNeed});
+            updateFunnel(recruit);
+            document.getElementById('funnel-section').classList.remove('hidden');
+            kpi2L = "DS Nhóm Cần"; kpi2V = gNeed;
+        }
+        else if(role === 'tb') {
+            // TB: Gap từ hệ thống. Rate ~ 10%
+            let sysNeed = gap / 0.10;
+            data.push({n: 'Doanh số Hệ thống Cần', d: 'Từ các nhóm gián tiếp', v: sysNeed});
+            kpi2L = "DS Hệ thống"; kpi2V = sysNeed;
+            document.getElementById('funnel-section').classList.add('hidden');
+        }
+
+        renderResult(target, kpi2V, 0, data);
+        if(role === 'tvv') document.getElementById('funnel-section').classList.add('hidden');
+        // Override label for backward
+        document.getElementById('lbl-kpi-1').innerText = "MỤC TIÊU";
+        document.getElementById('lbl-kpi-2').innerText = kpi2L;
+        document.getElementById('val-kpi-2').innerText = typeof kpi2V==='number' ? fmt(kpi2V) : kpi2V;
+    }
+
+    function renderResult(total, kpi2, kpi3, rows) {
+        document.getElementById('val-kpi-1').innerText = fmt(total);
+        if(mode === 'forward') {
+            document.getElementById('val-kpi-2').innerText = fmt(kpi2);
+            document.getElementById('lbl-kpi-1').innerText = "TỔNG THU NHẬP";
+            document.getElementById('lbl-kpi-2').innerText = "DOANH SỐ FYP";
+        }
+        
+        document.getElementById('val-kpi-3').innerText = kpi2 > 0 ? ((total/kpi2)*100).toFixed(1) + "%" : "0%";
+        document.getElementById('lbl-kpi-3').innerText = "TỶ LỆ TN/DS";
+        
+        // Nếu có thưởng Quý
+        if(kpi3 > 0 && mode === 'forward') {
+             document.getElementById('lbl-kpi-3').innerText = "THƯỞNG QUÝ (QĐ)";
+             document.getElementById('val-kpi-3').innerText = fmt(kpi3);
+        }
+
+        const tbody = document.getElementById('result-body');
+        tbody.innerHTML = '';
+        rows.forEach(r => {
+            tbody.innerHTML += `<tr><td>${r.n}</td><td>${r.d}</td><td style="text-align:right; font-weight:bold">${fmt(r.v)}</td></tr>`;
+        });
+        if(mode === 'forward') {
+            let grandTotal = total + (kpi3 || 0); // Cộng cả quý vào tổng ước tính
+            tbody.innerHTML += `<tr style="background:#e8f5e9; color:var(--secondary); font-weight:bold"><td>TỔNG CỘNG (Có Quý)</td><td>Bao gồm phân bổ thưởng Quý</td><td style="text-align:right">${fmt(grandTotal)}</td></tr>`;
+        }
+    }
+
+    function updateFunnel(n) {
+        if(n <= 0) n = 1; // Default
+        document.getElementById('f-active').innerText = n;
+        document.getElementById('f-code').innerText = n*3;
+        document.getElementById('f-class').innerText = n*5;
+        document.getElementById('f-meet').innerText = n*10;
+    }
+
+    // --- POPUP DATA ---
+    function popup(key) {
+        const m = document.getElementById('ref-modal');
+        const t = document.getElementById('modal-title');
+        const b = document.getElementById('modal-body');
+        m.classList.add('open');
+        
+        if(key === 'TVV_NS') {
+            t.innerText = "Thưởng Năng Suất Tháng - TVV [cite: 567]";
+            b.innerHTML = `<table class="policy-table"><tr><th>IP Tháng (Tr)</th><th>Tỷ lệ</th></tr><tr><td>>= 50</td><td>18%</td></tr><tr><td>24 - <50</td><td>15%</td></tr><tr><td>12 - <24</td><td>10%</td></tr></table>`;
+        }
+        if(key === 'TTN_SUP') {
+            t.innerText = "Thưởng Hỗ Trợ - TTN [cite: 15]";
+            b.innerHTML = `<table class="policy-table"><tr><th>Số TVVm HĐC</th><th>Mức Thưởng</th><th>Thưởng Vượt trội</th></tr><tr><td>>= 3</td><td>5 Tr/người</td><td>200%</td></tr><tr><td>2</td><td>3 Tr/người</td><td>100%</td></tr><tr><td>1</td><td>3 Tr</td><td>-</td></tr></table><p>ĐK: FYP Nhóm >= 45tr. Nếu 35-45tr thưởng 3tr/người.</p>`;
+        }
+        if(key === 'TN_PTKD') {
+            t.innerText = "Thưởng PTKD - Trưởng Nhóm [cite: 35]";
+            b.innerHTML = `<table class="policy-table"><tr><th>FYP Nhóm</th><th>>= 2 Lượt HĐC</th><th>< 2 Lượt</th></tr><tr><td>>= 400tr</td><td>30%</td><td>10%</td></tr><tr><td>200-400tr</td><td>26%</td><td>10%</td></tr><tr><td>100-200tr</td><td>22%</td><td>10%</td></tr><tr><td>50-100tr</td><td>20%</td><td>10%</td></tr><tr><td>< 50tr</td><td>16%</td><td>10%</td></tr></table>`;
+        }
+        if(key === 'TN_REC') {
+            t.innerText = "Thưởng Tuyển Luyện - TN [cite: 23]";
+            b.innerHTML = `<table class="policy-table"><tr><th>Số TVVm HĐC</th><th>Tỷ lệ</th></tr><tr><td>>= 3</td><td>150%</td></tr><tr><td>2</td><td>125%</td></tr><tr><td>1</td><td>100%</td></tr></table><p>*Tính trên tổng thưởng của TVV mới.</p>`;
+        }
+        if(key === 'TN_NEW') {
+            t.innerText = "Thưởng Quản Lý Mới - TN [cite: 69]";
+            b.innerHTML = `<table class="policy-table"><tr><th>Lượt HĐC</th><th>FYP >= 85tr</th><th>FYP >= 55tr</th><th>FYP >= 45tr</th></tr><tr><td>>= 4</td><td>8 Triệu</td><td>5 Triệu</td><td>5 Triệu</td></tr><tr><td>3</td><td>5 Triệu</td><td>5 Triệu</td><td>3 Triệu</td></tr><tr><td>2</td><td>3 Triệu</td><td>3 Triệu</td><td>3 Triệu</td></tr></table>`;
+        }
+        if(key === 'TB_PTKD') {
+            t.innerText = "Thưởng PTKD - Trưởng Ban [cite: 296]";
+            b.innerHTML = `<table class="policy-table"><tr><th>Số nhóm đạt chuẩn (>=2 HĐC)</th><th>Tỷ lệ thưởng</th></tr><tr><td>>= 5</td><td>100%</td></tr><tr><td>3 - 4</td><td>90%</td></tr><tr><td>2</td><td>75%</td></tr><tr><td>< 2</td><td>60%</td></tr></table><p>*Nhân với tổng thưởng PTKD của các TN con.</p>`;
+        }
+    }
+    function closeModal() { document.getElementById('ref-modal').classList.remove('open'); }
+
+    // --- ROADMAP ---
+    function renderRoadmap() {
+        const y1 = getVal('inp-roadmap-y1');
+        const data = [
+            {y:1, r:'TVV', d:'Cá nhân', v: y1, c:'#3498db'},
+            {y:2, r:'TN', d:'Nhóm 5 NS', v: y1*2.5, c:'#2ecc71'},
+            {y:3, r:'TB', d:'Ban 3 Nhóm', v: y1*4.5, c:'#f1c40f'},
+            {y:4, r:'TB', d:'Ban 5 Nhóm', v: y1*7.0, c:'#e67e22'},
+            {y:5, r:'GĐ', d:'Hệ thống lớn', v: y1*10.0, c:'#e74c3c'}
+        ];
+        
+        const chart = document.getElementById('chart-area');
+        chart.innerHTML = '';
+        const tbl = document.getElementById('roadmap-table');
+        tbl.innerHTML = '';
+        let max = data[4].v;
+
+        data.forEach(d => {
+            let h = (d.v/max)*80 + 10;
+            chart.innerHTML += `<div class="bar-col" style="height:${h}%; background:${d.c}"><div class="bar-val" style="color:${d.c}">${(d.v/1000000).toFixed(0)} Tr</div><div class="bar-lbl">Năm ${d.y}</div></div>`;
+            tbl.innerHTML += `<tr><td>Năm ${d.y}</td><td>${d.r}</td><td>${d.d}</td><td style="text-align:right; font-weight:bold; color:${d.c}">${fmt(d.v)}</td></tr>`;
+        });
+    }
+
+    // INIT
+    setRole('tn');
+</script>
+
+</body>
+</html>
